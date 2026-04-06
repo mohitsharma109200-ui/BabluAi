@@ -1,8 +1,9 @@
 {
   "name": "Bablu AI — Tera Dost",
   "short_name": "Bablu AI",
-  "description": "Tera AI best friend — Hinglish mein baat karta hai, memes jaanta hai.",
-  "start_url": "/",
+  "description": "Tera AI best friend",
+  "start_url": "/BabluAi/index.html",
+  "scope": "/BabluAi/",
   "display": "standalone",
   "background_color": "#09080f",
   "theme_color": "#09080f",
