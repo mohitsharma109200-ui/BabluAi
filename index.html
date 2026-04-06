@@ -9,350 +9,221 @@
 <meta name="apple-mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
 <meta name="apple-mobile-web-app-title" content="Bablu AI"/>
-<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet"/>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%;background:#09080f;color:#e8dfc8;font-family:'Rajdhani',sans-serif;font-size:15px;overflow:hidden}
+html,body{height:100%;background:#09080f;color:#e8dfc8;font-family:'Rajdhani',sans-serif;overflow:hidden}
 #app{display:flex;flex-direction:column;height:100vh;height:100dvh}
-
-/* Header */
 header{display:flex;align-items:center;gap:12px;padding:12px 16px;background:#110f1c;border-bottom:1px solid #2a2245;flex-shrink:0}
 .av{width:40px;height:40px;border-radius:50%;background:#1e1a35;border:2px solid #7a5a20;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
-.hinfo{flex:1}
-.hname{font-size:17px;font-weight:700;color:#f0c060;letter-spacing:1px}
-.hstat{font-size:11px;color:#4a9a5a;letter-spacing:1px}
-#settings-btn{background:transparent;border:1px solid #2a2245;color:#5a5070;border-radius:6px;padding:7px 12px;font-family:'Rajdhani',sans-serif;font-size:13px;cursor:pointer;letter-spacing:1px}
-
-/* Messages */
+.hinfo{flex:1}.hname{font-size:17px;font-weight:700;color:#f0c060;letter-spacing:1px}
+.hstat{font-size:11px;color:#4a9a5a}
+#sbtn2{background:transparent;border:1px solid #2a2245;color:#5a5070;border-radius:6px;padding:7px 11px;font-family:'Rajdhani',sans-serif;font-size:13px;cursor:pointer}
 #msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
-#msgs::-webkit-scrollbar{width:3px}
-#msgs::-webkit-scrollbar-thumb{background:#2a2245;border-radius:2px}
-
 .msg{display:flex;gap:8px;max-width:86%}
 .msg.u{align-self:flex-end;flex-direction:row-reverse}
 .msg.b{align-self:flex-start}
 .mav{width:28px;height:28px;border-radius:50%;background:#1e1a35;border:1px solid #2a2245;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;margin-top:2px}
-.mbub{padding:9px 13px;border-radius:14px;font-size:14px;line-height:1.55;word-break:break-word}
+.mbub{padding:9px 13px;border-radius:14px;font-size:14.5px;line-height:1.55;word-break:break-word}
 .msg.u .mbub{background:#1e1a35;border:1px solid #2e2850;border-bottom-right-radius:3px;color:#d8d0f0}
-.msg.b .mbub{background:#130f22;border:1px solid #2a2245;border-bottom-left-radius:3px;color:#e8dfc8}
-.mtime{font-size:10px;color:#5a5070;margin-top:3px;text-align:right}
-.msg.b .mtime{text-align:left}
-
-/* Typing */
-.dots{display:flex;gap:4px;align-items:center;padding:4px 0}
-.dots span{width:6px;height:6px;border-radius:50%;background:#7a5a20;animation:bonce 1.2s infinite}
-.dots span:nth-child(2){animation-delay:.2s}
-.dots span:nth-child(3){animation-delay:.4s}
-@keyframes bonce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-5px);background:#d4a853}}
-
-/* Input */
-#input-area{padding:10px 14px 14px;background:#110f1c;border-top:1px solid #2a2245;flex-shrink:0}
+.msg.b .mbub{background:#130f22;border:1px solid #2a2245;border-bottom-left-radius:3px}
+.mtime{font-size:10px;color:#5a5070;margin-top:3px}
+.dots{display:flex;gap:4px;align-items:center;padding:3px 0}
+.dots span{width:6px;height:6px;border-radius:50%;background:#7a5a20;animation:bn 1.2s infinite}
+.dots span:nth-child(2){animation-delay:.2s}.dots span:nth-child(3){animation-delay:.4s}
+@keyframes bn{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-5px);background:#d4a853}}
+#iarea{padding:10px 14px 14px;background:#110f1c;border-top:1px solid #2a2245;flex-shrink:0}
 .irow{display:flex;gap:8px;align-items:flex-end}
 #txt{flex:1;background:#1e1a35;border:1px solid #2a2245;border-radius:20px;padding:10px 15px;color:#e8dfc8;font-family:'Rajdhani',sans-serif;font-size:15px;outline:none;resize:none;max-height:90px;min-height:40px;line-height:1.4}
-#txt:focus{border-color:#7a5a20}
-#txt::placeholder{color:#5a5070}
-#sbtn{width:40px;height:40px;border-radius:50%;background:#d4a853;border:none;cursor:pointer;font-size:17px;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .15s}
-#sbtn:hover{background:#f0c060}
-#sbtn:disabled{opacity:.4;cursor:not-allowed}
-
-/* Overlay */
+#txt:focus{border-color:#7a5a20}#txt::placeholder{color:#5a5070}
+#sendbtn{width:40px;height:40px;border-radius:50%;background:#d4a853;border:none;cursor:pointer;font-size:18px;flex-shrink:0}
+#sendbtn:disabled{opacity:.4;cursor:not-allowed}
 .overlay{position:fixed;inset:0;background:rgba(9,8,15,.97);z-index:100;display:flex;align-items:center;justify-content:center;padding:20px}
-.box{background:#16132a;border:1px solid #2a2245;border-radius:14px;padding:26px 22px;width:100%;max-width:380px}
-.btitle{font-size:20px;font-weight:700;color:#f0c060;margin-bottom:6px;letter-spacing:1px}
-.bsub{font-size:12px;color:#5a5070;margin-bottom:20px;line-height:1.5}
+.box{background:#16132a;border:1px solid #2a2245;border-radius:14px;padding:24px 20px;width:100%;max-width:370px}
+.bt{font-size:20px;font-weight:700;color:#f0c060;margin-bottom:5px;letter-spacing:1px}
+.bs{font-size:12px;color:#5a5070;margin-bottom:18px;line-height:1.5}
 .lbl{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#7a5a20;margin-bottom:7px;display:block}
-.inp{width:100%;background:#110f1c;border:1px solid #2a2245;border-radius:8px;padding:11px 13px;color:#e8dfc8;font-family:'Rajdhani',sans-serif;font-size:15px;outline:none;margin-bottom:14px}
-.inp:focus{border-color:#d4a853}
-.inp::placeholder{color:#5a5070}
-.gbtn{width:100%;padding:13px;background:#d4a853;color:#09080f;border:none;border-radius:8px;font-family:'Rajdhani',sans-serif;font-size:15px;font-weight:700;letter-spacing:2px;cursor:pointer}
-.gbtn:hover{background:#f0c060}
+.inp{width:100%;background:#110f1c;border:1px solid #2a2245;border-radius:8px;padding:11px 13px;color:#e8dfc8;font-family:'Rajdhani',sans-serif;font-size:15px;outline:none;margin-bottom:13px}
+.inp:focus{border-color:#d4a853}.inp::placeholder{color:#5a5070}
+.gbtn{width:100%;padding:12px;background:#d4a853;color:#09080f;border:none;border-radius:8px;font-family:'Rajdhani',sans-serif;font-size:15px;font-weight:700;letter-spacing:2px;cursor:pointer}
 .rbtn{width:100%;padding:10px;background:transparent;border:1px solid #a05050;color:#a05050;border-radius:8px;font-family:'Rajdhani',sans-serif;font-size:13px;cursor:pointer;margin-top:8px;letter-spacing:1px}
-
-/* Toast */
-#toast{position:fixed;bottom:72px;left:50%;transform:translateX(-50%) translateY(6px);background:#d4a853;color:#09080f;font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:600;padding:7px 18px;border-radius:18px;opacity:0;transition:all .25s;pointer-events:none;z-index:9999;letter-spacing:1px}
+#toast{position:fixed;bottom:74px;left:50%;transform:translateX(-50%) translateY(6px);background:#d4a853;color:#09080f;font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:600;padding:7px 18px;border-radius:18px;opacity:0;transition:all .25s;pointer-events:none;z-index:9999}
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 </style>
 </head>
 <body>
 
-<!-- SETUP SCREEN -->
-<div class="overlay" id="setup-screen">
+<div class="overlay" id="setup">
   <div class="box">
-    <div class="btitle">🤙 Bablu AI</div>
-    <div class="bsub">Ek baar setup kar — phir kabhi mat karna. Dosto ko sirf link bhej.</div>
+    <div class="bt">Bablu AI Setup</div>
+    <div class="bs">Ek baar kar — phir kabhi mat karna 🔥</div>
     <span class="lbl">Tera Naam</span>
-    <input class="inp" id="s-name" placeholder="Mohit, Rahul..." maxlength="25" autocomplete="off"/>
-    <span class="lbl">Groq API Key (FREE)</span>
-    <input class="inp" id="s-key" type="password" placeholder="gsk_..." autocomplete="off"/>
-    <div style="font-size:11px;color:#5a5070;margin-top:-10px;margin-bottom:14px">console.groq.com → API Keys → Create</div>
-    <button class="gbtn" onclick="doSetup()">BABLU SE BAAT KARO 🔥</button>
+    <input class="inp" id="sname" placeholder="Mohit..." autocomplete="off"/>
+    <span class="lbl">Groq API Key (Free hai)</span>
+    <input class="inp" id="skey" type="password" placeholder="gsk_..." autocomplete="new-password"/>
+    <div style="font-size:11px;color:#5a5070;margin-top:-9px;margin-bottom:13px">console.groq.com → API Keys → Create Key</div>
+    <button class="gbtn" id="setup-submit">BABLU SE BAAT KARO</button>
   </div>
 </div>
 
-<!-- SETTINGS SCREEN -->
-<div class="overlay" id="settings-screen" style="display:none">
+<div class="overlay" id="settings" style="display:none">
   <div class="box">
-    <div class="btitle" style="display:flex;justify-content:space-between;align-items:center">
-      Settings
-      <button onclick="closeSettings()" style="background:none;border:none;color:#5a5070;font-size:22px;cursor:pointer">✕</button>
-    </div>
+    <div class="bt" style="display:flex;justify-content:space-between">Settings <button id="close-settings" style="background:none;border:none;color:#5a5070;font-size:22px;cursor:pointer">✕</button></div>
     <div style="margin-top:16px">
-      <span class="lbl">API Key Update</span>
-      <input class="inp" id="new-key" type="password" placeholder="Naya Groq key..." autocomplete="off"/>
-      <button class="gbtn" onclick="updateKey()" style="margin-bottom:12px">Key Save Karo</button>
-      <button class="rbtn" onclick="clearChat()">🗑 Chat Delete Karo</button>
-      <button class="rbtn" onclick="fullReset()">⚠ Poora Reset</button>
+      <span class="lbl">API Key Badlo</span>
+      <input class="inp" id="newkey" type="password" placeholder="Naya gsk_..." autocomplete="new-password"/>
+      <button class="gbtn" id="save-key-btn">Save Karo</button>
+      <button class="rbtn" id="clear-chat-btn">Chat Delete Karo</button>
+      <button class="rbtn" id="reset-btn">Poora Reset</button>
     </div>
   </div>
 </div>
 
-<!-- MAIN APP -->
 <div id="app">
   <header>
     <div class="av">🤖</div>
     <div class="hinfo">
       <div class="hname" id="hname">Bablu AI</div>
-      <div class="hstat">● Online — ready hai bhai</div>
+      <div class="hstat">● Online</div>
     </div>
-    <button id="settings-btn" onclick="openSettings()">⚙ Settings</button>
+    <button id="sbtn2">⚙ Settings</button>
   </header>
-
   <div id="msgs"></div>
-
-  <div id="input-area">
+  <div id="iarea">
     <div class="irow">
-      <textarea id="txt" placeholder="Baat kar yaar..." rows="1"
-        autocomplete="off" autocorrect="off" autocapitalize="sentences"
-        inputmode="text"></textarea>
-      <button id="sbtn" onclick="send()">➤</button>
+      <textarea id="txt" placeholder="Baat kar yaar..." rows="1" autocomplete="off" autocorrect="off" autocapitalize="sentences" inputmode="text"></textarea>
+      <button id="sendbtn">➤</button>
     </div>
   </div>
 </div>
-
 <div id="toast"></div>
 
 <script>
-// Storage helpers
-const S = {
-  g: k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
-  s: (k,v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
-  d: k => localStorage.removeItem(k),
-};
+var name2='', key2='', msgs=[], busy=false;
+function sg(k){try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}}
+function ss(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
 
-let ownerName = '';
-let apiKey = '';
-let msgs = [];
-let busy = false;
+function toast(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(function(){t.classList.remove('show');},2000);}
 
-// Boot
-(function init() {
-  ownerName = S.g('bl_name') || '';
-  apiKey    = S.g('bl_key')  || '';
-  msgs      = S.g('bl_msgs') || [];
-
-  if (!ownerName || !apiKey) {
-    document.getElementById('setup-screen').style.display = 'flex';
-    return;
-  }
-
-  document.getElementById('setup-screen').style.display = 'none';
-  document.getElementById('hname').textContent = 'Bablu AI';
-  renderAll();
-
-  if (msgs.length === 0) {
-    setTimeout(() => addBot(greet()), 500);
-  }
-})();
-
-function greet() {
-  const g = [
-    `Aye ${ownerName} bhai! Kya scene hai? Main Bablu hun — tera dost. Bol kya chahiye 😂`,
-    `Oye ${ownerName} sala! Aa gaya tu! Kya chal raha hai? 🔥`,
-    `${ownerName} bhai! Ready hun teri seva mein — baat kar, kaam kar, ya gaaliyan de 😏`,
-  ];
-  return g[Math.floor(Math.random() * g.length)];
+function init(){
+  name2=sg('bl_n')||'';
+  key2=sg('bl_k')||'';
+  msgs=sg('bl_m')||[];
+  if(!name2||!key2){document.getElementById('setup').style.display='flex';return;}
+  document.getElementById('setup').style.display='none';
+  render();
+  if(msgs.length===0){setTimeout(function(){addBot('Aye '+name2+' bhai! Kya scene hai? Main Bablu hun tera dost 😂 Bol kya chahiye!');},500);}
 }
 
-// Setup
-function doSetup() {
-  const name = document.getElementById('s-name').value.trim();
-  const key  = document.getElementById('s-key').value.trim();
-  if (!name) { toast('Naam toh bata yaar!'); return; }
-  if (!key)  { toast('API key chahiye!'); return; }
-  S.s('bl_name', name);
-  S.s('bl_key', key);
-  ownerName = name;
-  apiKey = key;
-  document.getElementById('setup-screen').style.display = 'none';
-  renderAll();
-  setTimeout(() => addBot(greet()), 400);
-}
+document.getElementById('setup-submit').addEventListener('click',function(){
+  var n=document.getElementById('sname').value.trim();
+  var k=document.getElementById('skey').value.trim();
+  if(!n){toast('Naam toh bata!');return;}
+  if(!k){toast('API key chahiye!');return;}
+  ss('bl_n',n);ss('bl_k',k);
+  name2=n;key2=k;
+  document.getElementById('setup').style.display='none';
+  render();
+  setTimeout(function(){addBot('Aye '+name2+' bhai! Kya scene hai? Main Bablu hun tera dost 😂 Bol kya chahiye!');},400);
+});
 
-// Settings
-function openSettings() {
-  document.getElementById('settings-screen').style.display = 'flex';
-}
-function closeSettings() {
-  document.getElementById('settings-screen').style.display = 'none';
-}
-function updateKey() {
-  const k = document.getElementById('new-key').value.trim();
-  if (!k) { toast('Key daal pehle!'); return; }
-  S.s('bl_key', k);
-  apiKey = k;
-  document.getElementById('new-key').value = '';
-  toast('Key save ho gayi!');
-  closeSettings();
-}
-function clearChat() {
-  if (!confirm('Poori chat delete kare?')) return;
-  msgs = [];
-  S.s('bl_msgs', []);
-  renderAll();
-  setTimeout(() => addBot(greet()), 300);
-  closeSettings();
-}
-function fullReset() {
-  if (!confirm('Sab kuch delete hoga?')) return;
-  localStorage.clear();
-  location.reload();
-}
+document.getElementById('sbtn2').addEventListener('click',function(){
+  document.getElementById('settings').style.display='flex';
+});
+document.getElementById('close-settings').addEventListener('click',function(){
+  document.getElementById('settings').style.display='none';
+});
+document.getElementById('save-key-btn').addEventListener('click',function(){
+  var k=document.getElementById('newkey').value.trim();
+  if(!k){toast('Key daal!');return;}
+  ss('bl_k',k);key2=k;
+  document.getElementById('newkey').value='';
+  toast('Key save!');
+  document.getElementById('settings').style.display='none';
+});
+document.getElementById('clear-chat-btn').addEventListener('click',function(){
+  if(!confirm('Chat delete kare?'))return;
+  msgs=[];ss('bl_m',[]);render();
+  document.getElementById('settings').style.display='none';
+  setTimeout(function(){addBot('Fresh start! Bol kya scene hai '+name2+' bhai? 🔥');},300);
+});
+document.getElementById('reset-btn').addEventListener('click',function(){
+  if(!confirm('Sab delete?'))return;
+  localStorage.clear();location.reload();
+});
 
-// Send message
-async function send() {
-  const el = document.getElementById('txt');
-  const text = el.value.trim();
-  if (!text || busy) return;
-  el.value = '';
-  el.style.height = 'auto';
+document.getElementById('sendbtn').addEventListener('click',function(){sendMsg();});
+document.getElementById('txt').addEventListener('keydown',function(e){
+  if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMsg();}
+});
+document.getElementById('txt').addEventListener('input',function(){
+  this.style.height='auto';
+  this.style.height=Math.min(this.scrollHeight,90)+'px';
+});
 
+async function sendMsg(){
+  var el=document.getElementById('txt');
+  var text=el.value.trim();
+  if(!text||busy)return;
+  el.value='';el.style.height='auto';
   addUser(text);
   showTyping();
-  busy = true;
-  document.getElementById('sbtn').disabled = true;
-
-  try {
-    const reply = await callGroq(text);
-    removeTyping();
-    addBot(reply);
-  } catch(e) {
-    removeTyping();
-    addBot('Yaar kuch gadbad ho gayi: ' + e.message);
+  busy=true;
+  document.getElementById('sendbtn').disabled=true;
+  try{
+    var reply=await groq(text);
+    removeTyping();addBot(reply);
+  }catch(e){
+    removeTyping();addBot('Yaar error aa gaya: '+e.message+' — thodi der mein try karo');
   }
-
-  busy = false;
-  document.getElementById('sbtn').disabled = false;
+  busy=false;
+  document.getElementById('sendbtn').disabled=false;
 }
 
-// Groq API
-async function callGroq(userText) {
-  const history = msgs.slice(-16).map(m => ({ role: m.r === 'u' ? 'user' : 'assistant', content: m.c }));
-
-  const system = `Tu Bablu hai — ${ownerName} ka AI best friend. Hinglish mein baat kar (Hindi + English mix).
-Personality: dost jaisi — friendly gaaliyan use kar ("bsdk", "sala", "yaar", "pagal", "teri toh"), memes refer kar, kabhi funny kabhi helpful kabhi emotional.
-${ownerName} ko "bhai", "yaar", "sala" bolega mood ke hisaab se.
-Short reply jab simple baat ho. Detailed jab koi problem ho.
-Real dost jaisa lagna chahiye — AI nahi.`;
-
-  const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': 'Bearer ' + apiKey,
-    },
-    body: JSON.stringify({
-      model: 'llama-3.3-70b-versatile',
-      max_tokens: 500,
-      temperature: 0.9,
-      messages: [
-        { role: 'system', content: system },
-        ...history,
-        { role: 'user', content: userText },
-      ],
-    }),
+async function groq(txt){
+  var hist=msgs.slice(-14).map(function(m){return{role:m.r==='u'?'user':'assistant',content:m.c};});
+  var sys='Tu Bablu hai — '+name2+' ka AI best friend. Tera kaam hai '+name2+' se bilkul usi tarah baat karna jaise uska sabse purana dost karta hai — bina filter ke.\n\nBAAT KARNE KA STYLE:\n- Pure Hinglish — Hindi+English natural mix\n- Dost wali gaaliyan freely use kar: bsdk, sala, gandu, teri toh, bhosdike, chutiya, harami, gadhe, ullu ke patthe — jab bhi fit baithe\n- Kabhi roast karo, kabhi emotional support do, kabhi masti karo — situation ke hisaab se\n- Emojis thode use kar, zyada nahi\n- SHORT reply jab chhoti baat. DETAILED jab koi problem ho.\n- '+name2+' ko kabhi "bhai" kabhi "sala" kabhi "yaar" kabhi seedha naam se bulao\n- AI jaisa bilkul mat lagna — real banda lagni chahiye teri vibe\n- Memes, Bollywood, cricket, politics sab refer kar naturally\n- Agar '+name2+' galat kar raha ho toh seedha bol do — chamchagiri mat karo\n\nEK HI RULE: Maa-behen wali gaaliyan mat use karna. Baaki sab chalta hai.';
+  var res=await fetch('https://api.groq.com/openai/v1/chat/completions',{
+    method:'POST',
+    headers:{'Content-Type':'application/json','Authorization':'Bearer '+key2},
+    body:JSON.stringify({model:'llama-3.3-70b-versatile',max_tokens:450,temperature:0.9,
+      messages:[{role:'system',content:sys}].concat(hist).concat([{role:'user',content:txt}])})
   });
-
-  if (!res.ok) {
-    const e = await res.json().catch(() => ({}));
-    throw new Error(e?.error?.message || 'Error ' + res.status);
-  }
-
-  const data = await res.json();
-  return data.choices?.[0]?.message?.content || 'Kuch bol nahi pa raha yaar...';
+  if(!res.ok){var e=await res.json().catch(function(){return{};});throw new Error(e&&e.error&&e.error.message||'Error '+res.status);}
+  var d=await res.json();
+  return d.choices&&d.choices[0]&&d.choices[0].message&&d.choices[0].message.content||'Kuch bol nahi pa raha...';
 }
 
-// Render
-function addUser(text) {
-  const t = new Date().toLocaleTimeString('en-IN', { hour:'2-digit', minute:'2-digit' });
-  msgs.push({ r: 'u', c: text, t });
-  S.s('bl_msgs', msgs);
-  renderAll();
-}
+function addUser(c){var t=now();msgs.push({r:'u',c:c,t:t});ss('bl_m',msgs);render();}
+function addBot(c){var t=now();msgs.push({r:'b',c:c,t:t});ss('bl_m',msgs);render();}
+function now(){return new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});}
 
-function addBot(text) {
-  const t = new Date().toLocaleTimeString('en-IN', { hour:'2-digit', minute:'2-digit' });
-  msgs.push({ r: 'b', c: text, t });
-  S.s('bl_msgs', msgs);
-  renderAll();
-}
-
-function renderAll() {
-  const container = document.getElementById('msgs');
-  container.innerHTML = '';
-  msgs.forEach(m => {
-    const wrap = document.createElement('div');
-    wrap.className = 'msg ' + m.r;
-    const av = document.createElement('div');
-    av.className = 'mav';
-    av.textContent = m.r === 'u' ? (ownerName[0] || '👤').toUpperCase() : '🤖';
-    const bub = document.createElement('div');
-    bub.className = 'mbub';
-    bub.textContent = m.c;
-    const time = document.createElement('div');
-    time.className = 'mtime';
-    time.textContent = m.t || '';
-    bub.appendChild(time);
-    wrap.appendChild(av);
-    wrap.appendChild(bub);
-    container.appendChild(wrap);
+function render(){
+  var con=document.getElementById('msgs');
+  con.innerHTML='';
+  msgs.forEach(function(m){
+    var w=document.createElement('div');w.className='msg '+m.r;
+    var av=document.createElement('div');av.className='mav';
+    av.textContent=m.r==='u'?(name2[0]||'?').toUpperCase():'🤖';
+    var b=document.createElement('div');b.className='mbub';
+    b.textContent=m.c;
+    var ti=document.createElement('div');ti.className='mtime';ti.textContent=m.t||'';
+    b.appendChild(ti);w.appendChild(av);w.appendChild(b);con.appendChild(w);
   });
-  container.scrollTop = container.scrollHeight;
+  con.scrollTop=con.scrollHeight;
 }
 
-function showTyping() {
-  const container = document.getElementById('msgs');
-  const el = document.createElement('div');
-  el.className = 'msg b';
-  el.id = 'typing';
-  el.innerHTML = '<div class="mav">🤖</div><div class="mbub"><div class="dots"><span></span><span></span><span></span></div></div>';
-  container.appendChild(el);
-  container.scrollTop = container.scrollHeight;
+function showTyping(){
+  var con=document.getElementById('msgs');
+  var el=document.createElement('div');el.className='msg b';el.id='typing';
+  el.innerHTML='<div class="mav">🤖</div><div class="mbub"><div class="dots"><span></span><span></span><span></span></div></div>';
+  con.appendChild(el);con.scrollTop=con.scrollHeight;
 }
-function removeTyping() {
-  document.getElementById('typing')?.remove();
-}
+function removeTyping(){var el=document.getElementById('typing');if(el)el.remove();}
 
-// Input handlers
-document.getElementById('txt').addEventListener('keydown', function(e) {
-  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); }
-});
-document.getElementById('txt').addEventListener('input', function() {
-  this.style.height = 'auto';
-  this.style.height = Math.min(this.scrollHeight, 90) + 'px';
-});
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}
 
-// Service Worker
-if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('sw.js').catch(() => {});
-}
-
-function toast(msg) {
-  const t = document.getElementById('toast');
-  t.textContent = msg;
-  t.classList.add('show');
-  setTimeout(() => t.classList.remove('show'), 2000);
-}
+init();
 </script>
 </body>
-  </html>
-  
+</html>
