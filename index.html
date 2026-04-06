@@ -18,7 +18,7 @@
 //  (Netlify Drop pe deploy karo — GitHub public mat karo)
 // ══════════════════════════════════════════════════
 const BABLU_CONFIG = {
-  apiKey: '',           // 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
+  apiKey: '',           // Groq API key yahan paste karo: "gsk_..."
   ownerName: '',        // Apna naam: "Mohit"
   ownerPhoto: '',       // Apni photo URL ya base64 (optional)
   botName: 'Bablu',     // Bot ka naam
@@ -537,7 +537,7 @@ header::after {
 
   <div id="input-area">
     <div class="input-row">
-      <textarea id="msg-input" placeholder="Baat kar yaar..." rows="1"
+      <textarea id="msg-input" placeholder="Baat kar yaar..." rows="1" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="sentences"
         onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
       <button id="send-btn" onclick="sendMessage()">➤</button>
     </div>
@@ -565,6 +565,13 @@ let state = {
 
 // ── Boot ───────────────────────────────────────────────────────────────────
 function boot() {
+  // Fix for PWA subpath
+  const base = location.pathname.replace('/index.html','').replace(/\/$/, '');
+  if (base && !document.querySelector('base')) {
+    const b = document.createElement('base');
+    b.href = base + '/';
+    document.head.prepend(b);
+  }
   // Check hardcoded config first
   if (BABLU_CONFIG.apiKey) {
     DB.set('key', BABLU_CONFIG.apiKey);
@@ -716,290 +723,4 @@ async function callGroq(userMsg) {
       { role: 'system', content: buildSystemPrompt() },
       ...history,
       { role: 'user', content: msgWithCtx },
-    ],
-    stream: true,
-  };
-
-  const resp = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': `Bearer ${key}`,
-    },
-    body: JSON.stringify(payload),
-  });
-
-  if (!resp.ok) {
-    const err = await resp.json().catch(() => ({}));
-    throw new Error(err?.error?.message || `Error ${resp.status}`);
-  }
-
-  return resp;
-}
-
-// ── Auto extract memory ────────────────────────────────────────────────────
-async function extractMemory(userMsg, botReply) {
-  // Simple keyword-based memory extraction
-  const patterns = [
-    { re: /main\s+(\w+)\s+(hun|hoon|work|karta|karti)/i, template: m => `${state.ownerName} ka kaam/identity: ${m[0]}` },
-    { re: /mujhe\s+(.{5,30})\s+(pasand|chahiye|achha lagta)/i, template: m => `${state.ownerName} ko pasand: ${m[1]}` },
-    { re: /meri\s+(girlfriend|gf|bandi|wife|biwi)\s+(.{2,20})/i, template: m => `${state.ownerName} ki ${m[1]}: ${m[2]}` },
-    { re: /main\s+(\d+)\s+(saal|year)/i, template: m => `${state.ownerName} ki umra: ${m[1]} saal` },
-    { re: /mera\s+(favourite|fav|pasandida)\s+(.{2,20})/i, template: m => `${state.ownerName} ka fav: ${m[2]}` },
-  ];
-
-  for (const p of patterns) {
-    const m = userMsg.match(p.re);
-    if (m) {
-      const mem = p.template(m);
-      if (!state.memories.includes(mem) && state.memories.length < 30) {
-        state.memories.push(mem);
-        DB.set('memories', state.memories);
-      }
-    }
-  }
-}
-
-// ── Send Message ───────────────────────────────────────────────────────────
-async function sendMessage() {
-  const input = document.getElementById('msg-input');
-  const text = input.value.trim();
-  if (!text || state.isTyping) return;
-
-  input.value = '';
-  autoResize(input);
-
-  // Add user message
-  const userMsg = { role: 'user', content: text, time: now() };
-  state.messages.push(userMsg);
-  DB.set('messages', state.messages);
-  renderMessages();
-  showTyping();
-
-  state.isTyping = true;
-  document.getElementById('send-btn').disabled = true;
-
-  try {
-    const resp = await callGroq(text);
-    hideTyping();
-
-    // Stream the response
-    const reader = resp.body.getReader();
-    const dec = new TextDecoder();
-    let full = '';
-    let botMsgEl = null;
-
-    // Create bot message element
-    const botMsg = { role: 'assistant', content: '', time: now() };
-    state.messages.push(botMsg);
-    const idx = state.messages.length - 1;
-
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      const raw = dec.decode(value, { stream: true });
-      for (const line of raw.split('\n')) {
-        if (!line.startsWith('data: ')) continue;
-        const data = line.slice(6).trim();
-        if (data === '[DONE]') continue;
-        try {
-          const p = JSON.parse(data);
-          const chunk = p.choices?.[0]?.delta?.content;
-          if (chunk) {
-            full += chunk;
-            state.messages[idx].content = full;
-            renderMessages(true);
-          }
-        } catch {}
-      }
-    }
-
-    // Final save
-    state.messages[idx].content = full;
-    DB.set('messages', state.messages);
-    await extractMemory(text, full);
-
-  } catch (e) {
-    hideTyping();
-    addBotMessage('Aye yaar, kuch gadbad ho gayi: ' + e.message + ' — thodi der mein try karna 🙏');
-  } finally {
-    state.isTyping = false;
-    document.getElementById('send-btn').disabled = false;
-  }
-}
-
-// ── Render ─────────────────────────────────────────────────────────────────
-function renderMessages(streaming = false) {
-  const container = document.getElementById('messages');
-  const wasAtBottom = container.scrollHeight - container.scrollTop - container.clientHeight < 60;
-
-  container.innerHTML = '';
-
-  for (const msg of state.messages) {
-    const isUser = msg.role === 'user';
-    const wrap = document.createElement('div');
-    wrap.className = `msg ${isUser ? 'user' : 'bot'}`;
-
-    const avatarEl = document.createElement('div');
-    avatarEl.className = 'msg-avatar';
-    if (isUser && state.ownerPhoto) {
-      avatarEl.innerHTML = `<img src="${state.ownerPhoto}" alt=""/>`;
-    } else if (isUser) {
-      avatarEl.textContent = (state.ownerName?.[0] || '👤').toUpperCase();
-    } else {
-      avatarEl.textContent = '🤖';
-    }
-
-    const bubble = document.createElement('div');
-    bubble.className = 'msg-bubble';
-
-    // Check if meme context tag needed
-    if (!isUser && msg.content.includes('[Abhi trending')) {
-      const tag = document.createElement('div');
-      tag.className = 'meme-tag';
-      tag.textContent = '🔥 trending memes dekhe';
-      bubble.appendChild(tag);
-    }
-
-    const text = document.createElement('div');
-    text.textContent = msg.content.replace(/\[Abhi trending[^\]]*\]/g, '').trim();
-    bubble.appendChild(text);
-
-    const timeEl = document.createElement('div');
-    timeEl.className = 'msg-time';
-    timeEl.textContent = msg.time || '';
-    bubble.appendChild(timeEl);
-
-    wrap.appendChild(avatarEl);
-    wrap.appendChild(bubble);
-    container.appendChild(wrap);
-  }
-
-  if (streaming || wasAtBottom) {
-    container.scrollTop = container.scrollHeight;
-  }
-}
-
-function showTyping() {
-  const container = document.getElementById('messages');
-  const el = document.createElement('div');
-  el.className = 'msg bot';
-  el.id = 'typing-indicator';
-  el.innerHTML = `
-    <div class="msg-avatar">🤖</div>
-    <div class="msg-bubble">
-      <div class="typing-dots"><span></span><span></span><span></span></div>
-    </div>`;
-  container.appendChild(el);
-  container.scrollTop = container.scrollHeight;
-}
-
-function hideTyping() {
-  document.getElementById('typing-indicator')?.remove();
-}
-
-function addBotMessage(text) {
-  state.messages.push({ role: 'assistant', content: text, time: now() });
-  DB.set('messages', state.messages);
-  renderMessages();
-}
-
-// ── Settings ───────────────────────────────────────────────────────────────
-function toggleSettings() {
-  const panel = document.getElementById('settings-panel');
-  const isOpen = panel.style.display !== 'none';
-  panel.style.display = isOpen ? 'none' : 'block';
-  if (!isOpen) renderMemoryList();
-}
-
-function renderMemoryList() {
-  const container = document.getElementById('memory-list');
-  container.innerHTML = '';
-  if (!state.memories.length) {
-    container.innerHTML = '<span style="color:var(--muted);font-size:12px">Abhi kuch yaad nahi hai</span>';
-    return;
-  }
-  state.memories.forEach((mem, i) => {
-    const chip = document.createElement('div');
-    chip.className = 'memory-chip';
-    chip.innerHTML = `<span>${mem}</span><button onclick="deleteMem(${i})">✕</button>`;
-    container.appendChild(chip);
-  });
-}
-
-function deleteMem(i) {
-  state.memories.splice(i, 1);
-  DB.set('memories', state.memories);
-  renderMemoryList();
-  showToast('Bhool gaya!');
-}
-
-function updateKey() {
-  const key = document.getElementById('new-key').value.trim();
-  if (!key) return;
-  DB.set('key', key);
-  state.apiKey = key;
-  document.getElementById('new-key').value = '';
-  showToast('Key save ho gayi!');
-}
-
-function updatePhoto() {
-  const url = document.getElementById('new-photo').value.trim();
-  if (!url) return;
-  DB.set('ownerPhoto', url);
-  state.ownerPhoto = url;
-  document.getElementById('bg-photo').style.backgroundImage = `url(${url})`;
-  document.getElementById('new-photo').value = '';
-  showToast('Photo update ho gayi!');
-  toggleSettings();
-}
-
-function clearHistory() {
-  if (!confirm('Poori chat delete kare?')) return;
-  state.messages = [];
-  DB.set('messages', []);
-  renderMessages();
-  toggleSettings();
-  setTimeout(() => addBotMessage(getGreeting()), 300);
-}
-
-function fullReset() {
-  if (!confirm('Sab kuch delete hoga — key, naam, memories, chat. Sure hai?')) return;
-  localStorage.clear();
-  location.reload();
-}
-
-// ── Helpers ────────────────────────────────────────────────────────────────
-function handleKey(e) {
-  if (e.key === 'Enter' && !e.shiftKey) {
-    e.preventDefault();
-    sendMessage();
-  }
-}
-
-function autoResize(el) {
-  el.style.height = 'auto';
-  el.style.height = Math.min(el.scrollHeight, 100) + 'px';
-}
-
-function now() {
-  return new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
-}
-
-function showToast(msg) {
-  const t = document.getElementById('toast');
-  t.textContent = msg;
-  t.classList.add('show');
-  setTimeout(() => t.classList.remove('show'), 2000);
-}
-
-// ── Service Worker ─────────────────────────────────────────────────────────
-if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('sw.js').catch(() => {});
-}
-
-// ── Start ──────────────────────────────────────────────────────────────────
-boot();
-</script>
-</body>
-</html>
+    ]
